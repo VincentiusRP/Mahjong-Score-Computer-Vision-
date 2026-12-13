@@ -1,0 +1,30 @@
+# Python
+.venv/
+.venv-export/
+__pycache__/
+*.pyc
+
+# Dataset hasil generate (bisa dibuat ulang dengan synth/generate.py dan synth/make_crops.py)
+data/synthetic*/
+data/crops/
+data/preview/
+*.cache
+
+# Hasil training: simpan best.pt dan best_float32.tflite saja
+runs/**/last.pt
+runs/**/*.onnx
+runs/**/tflite/schema.fbs
+runs/**/tflite/schema_generated.py
+runs/**/tflite/*_tensor_correspondence_report.json
+
+# Dart / Flutter
+.dart_tool/
+build/
+*.iml
+.idea/
+
+# Lain-lain
+*.log
+!runs/*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+name: mahjong_scorer
+description: Mesin skor mahjong Hong Kong (mode pemula). Dart murni, tanpa dependensi.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+
+dev_dependencies:
+  test: ^1.25.0

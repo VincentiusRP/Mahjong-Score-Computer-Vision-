@@ -1,0 +1,10 @@
+# .venv-export: ONNX -> TFLite (onnx2tf), verify_tflite.py, app/tool/tflite_server.py
+onnx2tf==2.6.9
+tensorflow==2.22.0
+ai-edge-litert==2.1.2
+onnx==1.20.1
+onnxruntime==1.26.0
+sng4onnx==2.0.1
+psutil==5.9.5
+numpy==2.2.6
+opencv-python==4.13.0.92

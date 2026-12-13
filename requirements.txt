@@ -1,0 +1,8 @@
+# .venv: generate data, training, eval_real.py
+# torch CUDA dulu:  pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+ultralytics==8.4.234
+opencv-python==5.1.0.95
+numpy==2.5.4
+pillow==13.0.0
+onnx==1.23.2
+onnxslim==0.1.99
