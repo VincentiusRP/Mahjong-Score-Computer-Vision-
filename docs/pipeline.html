@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline pembaca mahjong</title>
+<meta name="claude:search" content="Penjelasan lengkap pipeline aplikasi penghitung poin mahjong Hong Kong: dari foto referensi ubin, data sintetis, fitur classical computer vision (HOG, Canny, SIFT, ORB), SVM linear, sampai mesin skor fan dan aplikasi Android Flutter. Halaman penjelas bergaya meja mahjong hijau dengan diagram alur dan kamus istilah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3e8,#0f1713);--ink:light-dark(#1b1f1c,#ece6d6);--soft:light-dark(#5b605a,#a9b0a6);--felt:light-dark(#0f5a3c,#123f2d);--felt2:light-dark(#0b4630,#0c2e20);--tile:#fbf8ef;--tileedge:#d9d2bf;--red:#c8102e;--blue:#1f4e9c;--green:#1f7a3a;--line:light-dark(#ddd5c2,#2a3a31);--card:light-dark(#fffdf7,#16211b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","Noto Sans",serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:20px;margin-top:1.4em}
+p{margin:0 0 1em;max-width:70ch}
+code{font-size:.92em;background:light-dark(#eee7d6,#1f2b24);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.felt{background:var(--felt);color:#f3efe2}
+.felt p{color:#e3dfcf}
+.lead{font-size:18px;max-width:62ch}
+.hero-svg{width:100%;height:auto;display:block;margin-top:20px}
+nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;padding:10px max(5vw,16px);background:var(--felt2);position:relative}
+nav.scroll a{color:#f3efe2;text-decoration:none;padding:10px 12px;border-radius:999px;border:1px solid #ffffff33;font-size:14px;white-space:nowrap;flex:none}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:#ffffff1f;outline:2px solid #fff6;outline-offset:1px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.pre,.scroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h3{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--red);color:#fff;margin-bottom:8px}
+.tag.b{background:var(--blue)}.tag.g{background:var(--green)}.tag.k{background:#555}
+.steps{list-style:none;margin:0;padding:0;border-left:4px solid var(--red)}
+.steps li{position:relative;padding:4px 0 18px 26px}
+.steps li::before{content:"";position:absolute;left:-12px;top:10px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.steps b{display:block;font-size:17px}
+.steps .how{color:var(--soft);font-size:15px}
+.big{font-family:"Noto Serif TC",serif;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--red)}
+.bars{display:grid;gap:10px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:22px;background:light-dark(#e8e1cf,#24322a);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--felt)}
+.bar.top .t i{background:var(--red)}
+.bar .v{font-weight:700;text-align:right}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 5em}.bar .t{grid-column:1/-1;grid-row:2}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:75ch}
+.felt figcaption{color:#cfd9cf}
+.diagram{width:100%;height:auto;display:block;color:var(--ink)}
+.note{border-left:4px solid var(--blue);padding:8px 14px;background:var(--card);border-radius:0 10px 10px 0;max-width:75ch}
+.warn{border-left-color:var(--red)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin:0}
+dl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+dt{font-weight:700}dd{margin:4px 0 0;color:var(--soft);font-size:15px}
+.dims{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.dims span{padding:6px 10px;border-radius:6px;color:#fff;font-size:13px;font-weight:600}
+footer{font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band felt">
+<div class="wrap">
+<h1>Dari foto 14 ubin sampai jumlah fan, tanpa deep learning</h1>
+<p class="lead">Aplikasi memotret satu deretan ubin mahjong, mencari deretannya dengan pengolahan gambar klasik (grayscale, morphology, kontur), memotongnya jadi ubin, mengenali tiap ubin dengan fitur HOG, Canny, warna, SIFT dan ORB yang dinilai oleh SVM linear, lalu menghitung fan dengan aturan HK. Semua jalan di HP Android lewat Flutter + OpenCV.</p>
+<figure>
+<svg class="hero-svg" viewBox="0 0 1200 330" role="img" aria-label="Alur: foto deretan ubin miring, dicari deretannya, diluruskan jadi strip, dipotong per ubin, tiap ubin diberi label, lalu dihitung fannya.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f3efe2"/></marker>
+<g id="t"><rect width="22" height="30" rx="3" fill="#fbf8ef" stroke="#cfc6b0"/></g>
+</defs>
+<g fill="none" stroke="#f3efe2" stroke-width="2" font-family="Noto Sans, sans-serif">
+<rect x="10" y="40" width="250" height="190" rx="10" fill="#0b4630" stroke="#ffffff40"/>
+<g transform="translate(40 150) rotate(-14)">
+<rect x="-6" y="-6" width="198" height="42" rx="5" stroke="#c8102e" stroke-dasharray="6 4" stroke-width="2.5"/>
+<use href="#t" x="0"/><use href="#t" x="24"/><use href="#t" x="48"/><use href="#t" x="72"/><use href="#t" x="96"/><use href="#t" x="120"/><use href="#t" x="144"/><use href="#t" x="168" />
+</g>
+<line x1="268" y1="135" x2="322" y2="135" marker-end="url(#ah)"/>
+<rect x="330" y="95" width="300" height="80" rx="8" fill="#0b4630" stroke="#ffffff40"/>
+<g transform="translate(345 112)"><use href="#t" x="0"/><use href="#t" x="34"/><use href="#t" x="68"/><use href="#t" x="102"/><use href="#t" x="136"/><use href="#t" x="170"/><use href="#t" x="204"/><use href="#t" x="238"/>
+<g stroke="#c8102e" stroke-width="2.5"><line x1="-4" y1="-6" x2="-4" y2="44"/><line x1="28" y1="-6" x2="28" y2="44"/><line x1="62" y1="-6" x2="62" y2="44"/><line x1="96" y1="-6" x2="96" y2="44"/><line x1="130" y1="-6" x2="130" y2="44"/><line x1="164" y1="-6" x2="164" y2="44"/><line x1="198" y1="-6" x2="198" y2="44"/><line x1="232" y1="-6" x2="232" y2="44"/><line x1="266" y1="-6" x2="266" y2="44"/></g></g>
+<line x1="638" y1="135" x2="692" y2="135" marker-end="url(#ah)"/>
+<g transform="translate(700 95)">
+<rect width="250" height="80" rx="8" fill="#0b4630" stroke="#ffffff40"/>
+<g font-size="15" fill="#f3efe2" stroke="none" font-weight="700"><text x="16" y="32">5m 6m 7m</text><text x="16" y="56">4p 5p 6p  3s 4s 5s</text><text x="140" y="32">north ×2</text><text x="160" y="56">7s 8s 9s</text></g>
+</g>
+<line x1="958" y1="135" x2="1012" y2="135" marker-end="url(#ah)"/>
+<g transform="translate(1020 70)">
+<rect width="170" height="130" rx="10" fill="#fbf8ef" stroke="none"/>
+<text x="85" y="62" text-anchor="middle" fill="#c8102e" stroke="none" font-size="44" font-family="Noto Serif TC, serif" font-weight="700">1 fan</text>
+<text x="85" y="96" text-anchor="middle" fill="#1b1f1c" stroke="none" font-size="14">semua urutan</text>
+</g>
+<g fill="#f3efe2" stroke="none" font-size="15" text-anchor="middle">
+<text x="135" y="262">Cari deretan</text><text x="135" y="282" fill="#cfd9cf" font-size="13">top-hat, threshold, kontur</text>
+<text x="480" y="210">Luruskan &amp; potong</text><text x="480" y="230" fill="#cfd9cf" font-size="13">warpAffine + DP + SVM seg</text>
+<text x="825" y="210">Kenali ubin</text><text x="825" y="230" fill="#cfd9cf" font-size="13">HOG, Canny, warna, SIFT, ORB + SVM</text>
+<text x="1105" y="230">Hitung fan</text><text x="1105" y="250" fill="#cfd9cf" font-size="13">scorer Dart</text>
+</g>
+</g>
+</svg>
+<figcaption>Contoh dari foto <code>P_20261211_231408.jpg</code>: 14 ubin dibaca benar semua, tangannya bernilai 1 fan.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Bagian">
+<a href="#peta">Peta besar</a><a href="#bahan">Bahan</a><a href="#sintetis">Data sintetis</a><a href="#fitur">Fitur CV</a><a href="#latih">Training SVM</a><a href="#baca">Membaca foto</a><a href="#skor">Scorer</a><a href="#android">Android</a><a href="#hasil">Hasil</a><a href="#file">Peta file</a><a href="#kamus">Kamus</a>
+</nav>
+
+<section class="band" id="peta">
+<div class="wrap">
+<h2>Dua jalur: belajar sekali di laptop, membaca berkali-kali di HP</h2>
+<p>Pipeline-nya terbagi dua. Jalur latih jalan di laptop (Python) dan menghasilkan satu file <code>model.json</code>. Jalur baca jalan di HP (Dart) setiap kali kamu memotret, memakai file itu.</p>
+<figure class="scroll">
+<svg class="diagram" viewBox="0 0 1100 330" style="min-width:760px" role="img" aria-label="Jalur latih di laptop: foto ubin, crop, data sintetis, fitur, SVM, model.json. Model.json disalin ke aplikasi. Jalur baca di HP: foto, deretan, strip, potong, kenali, repair, scorer, layar hasil.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Noto Sans, sans-serif" font-size="13" fill="currentColor">
+<text x="10" y="22" font-weight="700" font-size="15">Laptop (Python, sekali)</text>
+<text x="10" y="212" font-weight="700" font-size="15">HP Android (Dart, tiap foto)</text>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="1.5" font-family="Noto Sans, sans-serif" font-size="13">
+<g id="r1">
+<rect x="10" y="40" width="150" height="60" rx="8"/><rect x="190" y="40" width="150" height="60" rx="8"/><rect x="370" y="40" width="150" height="60" rx="8"/><rect x="550" y="40" width="150" height="60" rx="8"/><rect x="730" y="40" width="150" height="60" rx="8"/><rect x="910" y="40" width="170" height="60" rx="8" stroke="#c8102e" stroke-width="2.5"/>
+<line x1="160" y1="70" x2="188" y2="70" marker-end="url(#a2)"/><line x1="340" y1="70" x2="368" y2="70" marker-end="url(#a2)"/><line x1="520" y1="70" x2="548" y2="70" marker-end="url(#a2)"/><line x1="700" y1="70" x2="728" y2="70" marker-end="url(#a2)"/><line x1="880" y1="70" x2="908" y2="70" marker-end="url(#a2)"/>
+</g>
+<path d="M995 100 V150 H 120 V 228" marker-end="url(#a2)" stroke="#c8102e" stroke-width="2"/>
+<rect x="10" y="230" width="120" height="60" rx="8"/><rect x="150" y="230" width="120" height="60" rx="8"/><rect x="290" y="230" width="120" height="60" rx="8"/><rect x="430" y="230" width="120" height="60" rx="8"/><rect x="570" y="230" width="120" height="60" rx="8"/><rect x="710" y="230" width="120" height="60" rx="8"/><rect x="850" y="230" width="110" height="60" rx="8"/><rect x="980" y="230" width="100" height="60" rx="8"/>
+<line x1="130" y1="260" x2="148" y2="260" marker-end="url(#a2)"/><line x1="270" y1="260" x2="288" y2="260" marker-end="url(#a2)"/><line x1="410" y1="260" x2="428" y2="260" marker-end="url(#a2)"/><line x1="550" y1="260" x2="568" y2="260" marker-end="url(#a2)"/><line x1="690" y1="260" x2="708" y2="260" marker-end="url(#a2)"/><line x1="830" y1="260" x2="848" y2="260" marker-end="url(#a2)"/><line x1="960" y1="260" x2="978" y2="260" marker-end="url(#a2)"/>
+</g>
+<g font-family="Noto Sans, sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+<text x="85" y="66">42 foto ubin</text><text x="85" y="84" font-size="12">Dataset mahjong</text>
+<text x="265" y="66">Crop ubin</text><text x="265" y="84" font-size="12">crop_tiles.py</text>
+<text x="445" y="66">5000 strip palsu</text><text x="445" y="84" font-size="12">synth_strips.py</text>
+<text x="625" y="66">Fitur CV</text><text x="625" y="84" font-size="12">features.py</text>
+<text x="805" y="66">Latih 2 SVM</text><text x="805" y="84" font-size="12">train_classic.py</text>
+<text x="995" y="66" font-weight="700">model.json</text><text x="995" y="84" font-size="12">bobot + kosakata</text>
+<text x="560" y="168" font-size="12">disalin jadi aset aplikasi: assets/models/classic_model.json</text>
+<text x="70" y="256">Foto</text><text x="70" y="274" font-size="12">kamera / galeri</text>
+<text x="210" y="256">Cari deretan</text><text x="210" y="274" font-size="12">kontur</text>
+<text x="350" y="256">Luruskan</text><text x="350" y="274" font-size="12">warpAffine</text>
+<text x="490" y="256">Potong</text><text x="490" y="274" font-size="12">DP + SVM seg</text>
+<text x="630" y="256">Kenali</text><text x="630" y="274" font-size="12">SVM tile</text>
+<text x="770" y="256">Repair</text><text x="770" y="274" font-size="12">bestValid</text>
+<text x="905" y="256">Scorer</text><text x="905" y="274" font-size="12">fan HK</text>
+<text x="1030" y="256">Layar</text><text x="1030" y="274" font-size="12">hasil</text>
+</g>
+</svg>
+</figure>
+<p style="margin-top:14px">Kata kuncinya: <b>computer vision klasik</b> mengubah gambar jadi angka-angka yang bermakna (fitur), lalu <b>machine learning klasik</b> (SVM) belajar dari contoh angka mana yang berarti ubin apa. Tidak ada jaringan saraf (neural network) di mana pun.</p>
+</div>
+</section>
+
+<section class="band" id="bahan" style="background:var(--card)">
+<div class="wrap grid2">
+<div>
+<h2>Bahan yang kamu berikan cukup 42 foto ubin</h2>
+<p>Folder <code>Dataset mahjong/</code> berisi 42 foto, satu foto per jenis ubin: 1–9 karakter (萬, kode <code>m</code>), 1–9 bambu (索, <code>s</code>), 1–9 bulatan (筒, <code>p</code>), 4 angin, 3 naga, 4 bunga dan 4 musim. Urutan nama file menentukan ubin apa isinya (<code>synth/classes.py</code>).</p>
+<p><code>synth/crop_tiles.py</code> memotong tiap foto: cari area putih di atas latar gelap, luruskan, simpan sebagai PNG berlatar transparan di <code>data/tiles/</code>. Bunga dan musim digabung jadi satu kelas <code>bunga</code> karena tidak dihitung fannya, jadi totalnya <b>35 kelas</b>.</p>
+<p>Ditambah 41 foto meja kosong di <code>data/backgrounds/</code> untuk latar belakang.</p>
+</div>
+<div class="note">
+<p><b>Kenapa tidak cukup langsung pakai 42 foto itu untuk melatih?</b></p>
+<p style="margin:0">Satu contoh per kelas terlalu sedikit. Model harus melihat ubin dalam ribuan kondisi: miring, terang, gelap, berbayang, terpotong sedikit, bersebelahan dengan ubin lain. Karena itu kita <b>membuat</b> ribuan foto palsu dari 42 potongan itu. Labelnya gratis, karena kita sendiri yang menaruh tiap ubin, jadi kita tahu persis ubin apa dan di mana.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="sintetis">
+<div class="wrap">
+<h2>Data sintetis: 5000 deretan palsu dengan label sempurna</h2>
+<p><code>classic/synth_strips.py</code> membuat strip (deretan ubin yang sudah lurus, tinggi 160 px). Ini bukan AI generatif, hanya tempel-menempel gambar dengan OpenCV dan sedikit acak:</p>
+<div class="grid3">
+<div class="card"><span class="tag">Tangan</span><h3>Pilih ubin yang masuk akal</h3><p><code>sample_hand()</code> mengambil kombinasi seperti tangan sungguhan (urutan, tiga sama, pasangan), maksimal 4 per jenis, 13–18 ubin.</p></div>
+<div class="card"><span class="tag b">Bentuk</span><h3>Tempel berjajar</h3><p>Tinggi ubin 76–92% strip, celah 0–3,5%, perspektif (ubin di satu ujung lebih kecil, sampai 28%), sisi ubin kelihatan, tepi membulat, garis bayangan di sela.</p></div>
+<div class="card"><span class="tag g">Cahaya</span><h3>Rusak-rusakkan</h3><p><code>photometric()</code>: ubah terang dan kontras, warna lampu, bayangan besar, blur, noise, kompresi JPEG. Latar dari foto meja asli atau warna acak.</p></div>
+<div class="card"><span class="tag k">Label</span><h3>Catat batas tiap ubin</h3><p>Tiap strip disimpan dengan file <code>.json</code>: nama ubin dan posisi x kiri–kanan tiap ubin. Itu yang dipakai melatih.</p></div>
+</div>
+<p style="margin-top:18px">Hasilnya <b>5000 strip, 75.142 ubin</b> (500 strip disisihkan untuk validasi). Karena RAM laptop terbatas, training memakai 1200 strip pertama.</p>
+</div>
+</section>
+
+<section class="band" id="fitur" style="background:var(--card)">
+<div class="wrap">
+<h2>Fitur: mengubah gambar satu ubin jadi 1762 angka</h2>
+<p>SVM tidak bisa melihat gambar. Ia hanya menerima daftar angka. <code>classic/features.py</code> mengubah crop satu ubin menjadi daftar angka yang menggambarkan bentuk, garis, warna dan titik khasnya:</p>
+<div class="dims" aria-label="Komposisi 1762 angka fitur">
+<span style="background:#0f5a3c;flex:1440 1 0">HOG 1440</span><span style="background:#1f4e9c;flex:60 1 0">Canny 24</span><span style="background:#c8102e;flex:80 1 0">Warna 48</span><span style="background:#6b4fa0;flex:150 1 0">SIFT 150</span><span style="background:#8a6d1f;flex:100 1 0">ORB 100</span>
+</div>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><h3>HOG: arah garis</h3><p>Crop diubah ke <b>grayscale</b> 48×72 px. Untuk tiap piksel dihitung gradien (seberapa cepat terang berubah, ke arah mana). Gambar dibagi sel 8×8 px; tiap sel punya histogram 9 arah. Sel dikelompokkan 2×2 jadi blok lalu dinormalisasi, supaya tidak peka terang-gelap. 8×5 blok × 36 = 1440 angka. HOG yang membedakan bentuk 一 二 三, lingkaran, dan batang bambu.</p></div>
+<div class="card"><h3>Canny: kepadatan tepi</h3><p><b>Edge detection</b> Canny (ambang 60/140) memberi peta tepi hitam-putih. Gambar dibagi grid 4×6 dan dihitung porsi piksel tepi di tiap kotak: 24 angka. Ubin 9 bulatan punya banyak tepi di mana-mana; ubin naga putih hampir kosong.</p></div>
+<div class="card"><h3>Warna HSV: merah, hijau, biru, hitam</h3><p>Crop diubah ke HSV (hue, saturation, value). Tiap piksel digolongkan merah, hijau, biru, atau gelap; dihitung porsinya di grid 3×4: 48 angka. Ini yang membedakan naga merah 中 dari hijau 發, dan 7 bulatan (ada merah) dari 7 bambu.</p></div>
+<div class="card"><h3>SIFT dan ORB: titik khas (bag of visual words)</h3><p><b>Feature detection</b>: SIFT (maks 60 titik) dan ORB (maks 80 titik) mencari titik khas seperti sudut dan ujung goresan, lalu memberi tiap titik descriptor (SIFT 128 angka, ORB 256 bit). Jumlah titiknya beda-beda tiap ubin, jadi dipakai trik <b>bag of visual words</b>: k-means mengelompokkan semua descriptor latih jadi 150 "kata" SIFT dan 100 "kata" ORB. Tiap titik di ubin dicocokkan ke kata terdekat (Euclid untuk SIFT, Hamming untuk ORB), lalu dihitung histogramnya: 250 angka.</p></div>
+</div>
+<p style="margin-top:16px">Ada dua paket: <b>fitur cepat</b> (HOG + Canny + warna, 1512 angka, sekitar 1,5 ms) untuk memotong deretan yang harus dicoba ribuan kali, dan <b>fitur lengkap</b> (+ SIFT + ORB, 1762 angka, sekitar 12 ms) untuk menebak jenis ubin.</p>
+</div>
+</section>
+
+<section class="band" id="latih">
+<div class="wrap grid2">
+<div>
+<h2>Training: dua SVM linear</h2>
+<p><code>classic/train_classic.py</code> mengambil ribuan crop dari strip sintetis, menghitung fiturnya, lalu melatih dua <b>SVM linear</b> (scikit-learn <code>LinearSVC</code>). SVM linear belajar satu bobot per angka fitur; skornya cuma <i>jumlah (bobot × fitur) + bias</i>.</p>
+<h3>SVM "seg": ubin utuh atau potongan meleset?</h3>
+<p>Contoh positif: crop tepat satu ubin (batas digeser ±3%). Contoh negatif ("junk"): potongan yang digeser 12–70%, terlalu sempit, berisi 1,5–2 ubin, atau separuh latar. Skor &gt; 0 berarti "ini satu ubin utuh". Akurasi validasi 99,2%.</p>
+<h3>SVM "tile": ubin apa? (35 kelas)</h3>
+<p>Satu SVM per kelas (one-vs-rest), skor tertinggi menang. Crop diberi jitter batas ±8% supaya tahan potongan yang kurang pas, dan ubin bulatan/bambu diputar 180° acak, karena di meja ubin sering diletakkan terbalik. Akurasi validasi 99,7%.</p>
+</div>
+<div>
+<ol class="steps">
+<li><b>Kosakata visual</b><span class="how">Ambil descriptor SIFT/ORB dari 300 strip, k-means (MiniBatchKMeans) → 150 kata SIFT, 100 kata ORB.</span></li>
+<li><b>Ekstraksi fitur</b><span class="how">2 proses paralel; tiap crop langsung diubah jadi vektor pendek supaya RAM tidak habis.</span></li>
+<li><b>Standarisasi + SVM</b><span class="how">StandardScaler lalu LinearSVC; dicoba 2 nilai C, dipilih yang akurasi validasinya terbaik.</span></li>
+<li><b>Lipat jadi satu perkalian</b><span class="how">Standarisasi digabung ke bobot: W' = W/s, b' = b − W'·m. Di HP tinggal perkalian titik.</span></li>
+<li><b>Simpan</b><span class="how">model.npz (Python) dan model.json (HP): bobot kedua SVM + kosakata SIFT/ORB, 1,7 MB.</span></li>
+</ol>
+<div class="note warn"><p style="margin:0">Model final gabungan dua kali training: SVM seg dari training v1, SVM tile + kosakata dari training v3 (yang ada putaran 180°). Kombinasi ini dipilih karena paling bagus di 13 foto asli.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="baca" style="background:var(--card)">
+<div class="wrap">
+<h2>Membaca satu foto, langkah demi langkah</h2>
+<p>Ini yang terjadi setiap kamu memotret (<code>classic/pipeline.py</code> di Python, <code>app/lib/classic_reader.dart</code> di HP, isinya sama).</p>
+<div class="grid2">
+<ol class="steps">
+<li><b>Perkecil dan grayscale</b><span class="how">Foto diperkecil ke sisi panjang 1280 px, diubah ke grayscale dan HSV, di-blur Gaussian 5×5 untuk mengurangi noise.</span></li>
+<li><b>Top-hat: pisahkan ubin dari meja terang</b><span class="how">Morphological opening dengan kernel elips besar memberi "latar" (area terang yang luas: meja, silau). Grayscale dikurangi latar = top-hat; yang tersisa benda terang yang sempit, yaitu deretan ubin.</span></li>
+<li><b>Threshold bertingkat</b><span class="how">Untuk ambang 130, 140, …, 230: piksel dianggap ubin kalau terang ≥ ambang, top-hat ≥ 25, saturasi &lt; 80 (putih, bukan warna). Morphology open 3×3 buang bintik, close menyatukan ubin yang berdempetan jadi satu blob.</span></li>
+<li><b>Kontur dan minAreaRect</b><span class="how">findContours mencari blob; minAreaRect memberi persegi panjang miring terkecil. Blob dinilai: panjang/tinggi cocok untuk 13–18 ubin (rasio ubin 0,78), padat (isi ≥ 72%). Skor tertinggi dari semua ambang = deretan.</span></li>
+<li><b>Luruskan jadi strip</b><span class="how">warpAffine memutar dan memotong deretan dari foto resolusi penuh jadi strip mendatar tinggi 160 px.</span></li>
+</ol>
+<ol class="steps">
+<li><b>Potong dengan dynamic programming</b><span class="how">Kandidat batas tiap 8 px. DP mencari urutan potongan dengan total skor SVM seg terbesar, dengan syarat lebar ubin 0,45–1,0 × tinggi dan lebar ubin bersebelahan tidak berubah lebih dari 15% (perspektif berubah pelan).</span></li>
+<li><b>Haluskan batas</b><span class="how">Tiap batas digeser per 2 px (±8 px) ke posisi dengan skor seg tertinggi, diulang 2 kali.</span></li>
+<li><b>Kenali tiap ubin</b><span class="how">Fitur lengkap → SVM tile. Tiap ubin dinilai 3 kali (batas asli, geser −4%, +4%) dan dirata-rata. Strip juga dicoba terbalik 180°; arah yang lebih yakin dipakai. Skor diubah jadi peluang (softmax, suhu 3).</span></li>
+<li><b>Repair</b><span class="how"><code>bestValid</code>: kalau 14 tebakan teratas bukan tangan menang yang sah, coba ganti 1–2 ubin dengan tebakan kedua/ketiga yang paling mungkin, sampai jadi tangan sah.</span></li>
+<li><b>Kirim ke scorer</b><span class="how">Daftar kode ubin, misalnya <code>5m 6m 7m 4p …</code>, plus crop tiap ubin untuk ditampilkan. Ubin yang diganti repair atau kurang yakin diberi tanda kuning.</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band" id="skor">
+<div class="wrap grid2">
+<div>
+<h2>Scorer: aturan, bukan machine learning</h2>
+<p>Penghitung poin ditulis manual dalam Dart di <code>scorer/</code>, aturan HK mode pemula: tanpa angin kursi/ronde, tanpa cara menang, bunga diabaikan, maksimum 10 fan.</p>
+<p><code>decompose.dart</code> mencoba semua cara memecah 14 ubin jadi <b>4 set + 1 pasang</b> (set = urutan 3 angka, tiga sama, atau kong), atau <b>tujuh pasang</b>, atau <b>13 yatim</b>. <code>scorer.dart</code> menghitung fan tiap cara dan memilih yang tertinggi, plus mencatat ubin mana yang membentuk tiap pola untuk disorot di layar.</p>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Pola</th><th>Fan</th></tr></thead>
+<tbody>
+<tr><td>Tangan biasa 雞糊</td><td>0</td></tr>
+<tr><td>Semua urutan 平糊</td><td>1</td></tr>
+<tr><td>Tiga naga / tiga angin (per set)</td><td>1</td></tr>
+<tr><td>Semua kembar tiga 對對糊</td><td>3</td></tr>
+<tr><td>Satu jenis campur 混一色</td><td>3</td></tr>
+<tr><td>Tujuh pasang 七對子</td><td>4</td></tr>
+<tr><td>Tiga naga kecil 小三元</td><td>5</td></tr>
+<tr><td>Satu jenis murni 清一色</td><td>7</td></tr>
+<tr><td>Tiga naga besar 大三元</td><td>8</td></tr>
+<tr><td>13 yatim, semua kehormatan, semua 1 &amp; 9, sembilan gerbang, empat angin besar/kecil, empat kong</td><td>10</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band felt" id="android">
+<div class="wrap">
+<h2>Android: Flutter + OpenCV lewat opencv_dart</h2>
+<div class="grid2">
+<div>
+<p>Aplikasi dibuat dengan <b>Flutter</b> (bahasa Dart) di folder <code>app/</code>. Satu kode yang sama dipakai untuk layar dan pipeline.</p>
+<p><b>opencv_dart</b> (paket <code>dartcv4</code> 2.3.3) menghubungkan Dart ke <b>OpenCV 4.13 asli</b> (C++) lewat FFI. Saat build, OpenCV untuk Android diunduh dan wrapper-nya di-compile dengan NDK, lalu dimasukkan ke APK. Jadi fungsi seperti <code>cvtColor</code>, <code>morphologyEx</code>, <code>findContours</code>, <code>minAreaRect</code>, <code>warpAffine</code>, <code>Canny</code>, <code>SIFT</code>, <code>ORB</code> di HP sama dengan yang dipakai Python.</p>
+<p>Hanya modul imgproc, imgcodecs dan features2d yang dimasukkan, supaya APK tidak membengkak. HOG, histogram warna, bag of words, DP dan SVM ditulis sendiri di Dart (cuma loop dan perkalian).</p>
+</div>
+<ol class="steps" style="border-color:#f3efe2">
+<li><b>Layar kamera</b><span class="how" style="color:#cfd9cf">camera_screen.dart (paket camera) atau pilih dari galeri (image_picker).</span></li>
+<li><b>Pipeline di isolate</b><span class="how" style="color:#cfd9cf">pipeline.dart memuat assets/models/classic_model.json, lalu readHandClassic() jalan di isolate latar supaya layar tidak macet.</span></li>
+<li><b>Pengecekan kualitas foto</b><span class="how" style="color:#cfd9cf">Terlalu gelap, buram, silau, atau ubin terpotong di tepi: muncul peringatan.</span></li>
+<li><b>Layar hasil</b><span class="how" style="color:#cfd9cf">result_screen.dart menampilkan ubin, ubin ragu ditandai kuning dan bisa diganti dengan mengetuknya, lalu fan dari paket scorer.</span></li>
+</ol>
+</div>
+<p class="note" style="color:var(--ink);margin-top:10px">TFLite dan model YOLO sudah dicopot dari aplikasi. Versi YOLO lama masih ada di repo (<code>train.py</code>, <code>train_cls.py</code>, <code>runs/</code>) hanya sebagai pembanding.</p>
+</div>
+</section>
+
+<section class="band" id="hasil">
+<div class="wrap grid2">
+<div>
+<h2>Hasil di 13 foto asli: semua tangan terbaca benar</h2>
+<p class="big">183/183</p>
+<p>ubin benar, 13/13 tangan tepat (dengan repair). Tanpa repair: 180/183 ubin, 10/13 tangan. Sama dengan pipeline YOLO lama.</p>
+<div class="note warn"><p><b>Catatan jujur untuk laporan:</b></p><p style="margin:0">13 foto <code>Answer/</code> juga dipakai untuk memilih versi model, jadi angka ini agak optimis. Untuk angka yang adil, uji dengan foto baru yang belum pernah dipakai. Di HP (Samsung A52s, release) hasilnya sama persis: 183/183 ubin, 13/13 tangan, rata-rata 2,9 detik per foto. Di laptop (Python) 4–5 detik.</p></div>
+</div>
+<div>
+<h3 style="margin-top:0">Perjalanan perbaikan (tangan tepat dari 13)</h3>
+<div class="bars" id="bars"></div>
+<p style="font-size:14px;color:var(--soft)">Lompatan terbesar: perbaikan pencarian deretan, training dengan data lebih banyak, penghalusan batas + 3 posisi, dan latihan ubin terbalik.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="file" style="background:var(--card)">
+<div class="wrap">
+<h2>Peta file: di mana tiap bagian tinggal</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>File</th><th>Bahasa</th><th>Tugas</th></tr></thead>
+<tbody id="files"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="kamus">
+<div class="wrap">
+<h2>Kamus istilah</h2>
+<dl id="terms"></dl>
+</div>
+</section>
+
+<footer class="band felt">
+<div class="wrap"><p style="margin:0">Repo: github.com/VincentiusRP/Mahjong-Score-Computer-Vision- · ditulis 13 Desember 2026.</p></div>
+</footer>
+
+<script>
+{
+const bars=[["Model uji kecil (200 strip)",6],["+ pencarian deretan baru, 1200 strip",10],["+ haluskan batas + 3 posisi",11],["+ latihan ubin terbalik (final)",13]];
+document.getElementById('bars').innerHTML=bars.map(([l,v],i)=>`<div class="bar${i==bars.length-1?' top':''}"><span>${l}</span><span class="t"><i style="width:${v/13*100}%"></i></span><span class="v">${v}/13</span></div>`).join('');
+const files=[["synth/crop_tiles.py","Python","Potong 42 foto referensi jadi PNG ubin"],["synth/generate.py","Python","Pemilih tangan, latar, efek cahaya (dipakai bersama)"],["classic/synth_strips.py","Python","Buat 5000 strip sintetis + label batas"],["classic/features.py","Python","HOG, Canny, warna, SIFT/ORB bag of words"],["classic/train_classic.py","Python","Kosakata k-means + latih SVM seg & tile"],["classic/detect.py","Python","Cari deretan, luruskan jadi strip"],["classic/pipeline.py","Python","Potong (DP), kenali, repair"],["classic/eval_classic.py","Python","Uji di 13 foto Answer/"],["runs/classic/model.json","JSON","Bobot SVM + kosakata (aset aplikasi)"],["scorer/lib/src/*.dart","Dart","Pecah tangan, hitung fan, repair"],["app/lib/classic_reader.dart","Dart","Pipeline classical di HP (opencv_dart)"],["app/lib/pipeline.dart","Dart","Muat model, jalankan di isolate"],["app/lib/*_screen.dart","Dart","Layar beranda, kamera, hasil"],["app/lib/verify_classic_main.dart","Dart","Uji 13 foto langsung di HP"]];
+document.getElementById('files').innerHTML=files.map(r=>`<tr>${r.map((c,i)=>`<td>${i==0?`<code>${c}</code>`:c}</td>`).join('')}</tr>`).join('');
+const terms=[["Grayscale","Gambar hitam-putih: tiap piksel cuma satu angka terang 0–255."],["HSV","Cara lain menulis warna: hue (jenis warna), saturation (kepekatan), value (terang)."],["Threshold","Ambang: piksel di atas nilai tertentu jadi putih (1), sisanya hitam (0)."],["Morphology","Operasi pada gambar hitam-putih: erosi mengikis, dilasi menebalkan; open = erosi lalu dilasi (buang bintik), close = kebalikannya (tutup lubang)."],["Top-hat","Gambar dikurangi hasil opening-nya: menyisakan benda terang yang lebih kecil dari kernel."],["Kontur & minAreaRect","Garis tepi luar sebuah blob, dan persegi panjang miring terkecil yang memuatnya."],["warpAffine","Memutar, menggeser dan menskala gambar dengan satu matriks 2×3."],["Canny","Detektor tepi klasik: gradien, tipiskan, dua ambang untuk menyambung tepi."],["HOG","Histogram of Oriented Gradients: histogram arah garis per sel kecil."],["SIFT","Scale-Invariant Feature Transform: titik khas + descriptor 128 angka, tahan skala dan putaran."],["ORB","Oriented FAST and Rotated BRIEF: titik khas cepat dengan descriptor biner 256 bit."],["Bag of visual words","Mengubah sejumlah descriptor jadi histogram 'kata' tetap panjang, kata dari k-means."],["k-means","Mengelompokkan data jadi k kelompok; pusat kelompok = kata visual."],["SVM linear","Pengklasifikasi: skor = bobot·fitur + bias, bobot dipilih supaya kelas terpisah dengan margin lebar."],["Dynamic programming","Mencari kombinasi potongan terbaik tanpa mencoba semua kombinasi satu-satu."],["Data sintetis","Data latih buatan; labelnya pasti benar karena kita yang menyusunnya."],["Flutter / Dart","Kerangka aplikasi Google; satu kode Dart jadi aplikasi Android."],["FFI / opencv_dart","Cara Dart memanggil library C++ (OpenCV) langsung."]];
+document.getElementById('terms').innerHTML=terms.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+}
+</script>
+</body>
+</html>
