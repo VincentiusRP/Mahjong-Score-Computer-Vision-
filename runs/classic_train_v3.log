@@ -1,0 +1,9 @@
+k-means SIFT pada 178988 descriptor, ORB pada 179011
+kosakata selesai (23 s)
+train: 1200 strip, seg (34879, 1512), tile (18019, 1762) (121 s)
+val: 133 strip, seg (3849, 1512), tile (1989, 1762) (137 s)
+seg C=0.01: train 0.9983 val 0.9912 (143 s)
+seg C=0.05: train 0.9998 val 0.9914 (149 s)
+tile C=0.005: train 1.0000 val 0.9965 (389 s)
+tile C=0.02: train 1.0000 val 0.9965 (637 s)
+tersimpan di runs/classic_v3 (637 s)

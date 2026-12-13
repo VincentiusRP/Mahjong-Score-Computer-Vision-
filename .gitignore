@@ -28,3 +28,11 @@ build/
 !runs/*.log
 .DS_Store
 Thumbs.db
+
+# classical pipeline: data sintetis & eksperimen (model final ada di runs/classic/)
+data/classic_strips/
+runs/classic_v*/
+runs/classic_mix/
+runs/classic_debug/
+runs/classic_eval_v2/
+runs/tpl.png
