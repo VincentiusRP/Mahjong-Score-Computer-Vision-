@@ -36,3 +36,6 @@ runs/classic_mix/
 runs/classic_debug/
 runs/classic_eval_v2/
 runs/tpl.png
+runs/classic_new/
+runs/classic_eval_new/
+runs/apk_build.log
